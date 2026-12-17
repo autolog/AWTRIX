@@ -1,0 +1,76 @@
+{
+  "topic": "awtrix_a/state/settings",
+  "payload": {
+    "autoBrightness": false,
+    "brightness": 120,
+    "autoTransition": true,
+    "textColor": "#FFFFFF",
+    "transitionEffect": "Rain",
+    "transitionDirection": "normal",
+    "transitionDurationMs": 1000,
+    "appDurationMs": 7000,
+    "timeMode": 1,
+    "calendarHeaderColor": "#FF0000",
+    "calendarTextColor": "#000000",
+    "calendarBodyColor": "#FFFFFF",
+    "time24h": true,
+    "timeLeadingZero": true,
+    "timeShowSeconds": false,
+    "timeShowAmPm": false,
+    "timeSeparatorMode": "pulse",
+    "dateOrder": "dayMonthYear",
+    "dateSeparator": "dot",
+    "dateYearMode": "twoDigit",
+    "dateShowWeekday": false,
+    "dateMonthNames": false,
+    "useCelsius": true,
+    "blockNavigation": false,
+    "uppercase": true,
+    "timeColor": null,
+    "dateColor": null,
+    "humidityColor": null,
+    "temperatureColor": null,
+    "batteryColor": null,
+    "volume": 60,
+    "radioVolume": 80,
+    "appVolume": 100,
+    "alertVolume": 100,
+    "saturation": 100,
+    "gamma": 1.899999976,
+    "colorCorrection": null,
+    "colorTint": null,
+    "scroll": {
+      "mode": "wrap",
+      "direction": "left",
+      "entry": "inline",
+      "whenFits": "static",
+      "speed": 100,
+      "gap": 8,
+      "holdMs": 1000
+    },
+    "weekdayBar": {
+      "show": true,
+      "startOnMonday": true,
+      "weekendDays": [
+        "sunday",
+        "saturday"
+      ],
+      "activeColor": "#FFFFFF",
+      "inactiveColor": "#666666",
+      "weekendActiveColor": "#FFFFFF",
+      "weekendInactiveColor": "#666666"
+    },
+    "dateWeekdayBar": {
+      "show": true,
+      "startOnMonday": true,
+      "weekendDays": [
+        "sunday",
+        "saturday"
+      ],
+      "activeColor": "#FFFFFF",
+      "inactiveColor": "#666666",
+      "weekendActiveColor": "#FFFFFF",
+      "weekendInactiveColor": "#666666"
+    }
+  }
+}

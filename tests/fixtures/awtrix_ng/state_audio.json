@@ -1,0 +1,26 @@
+{
+  "topic": "awtrix_a/state/audio",
+  "payload": {
+    "radio": {
+      "playing": false,
+      "station": "",
+      "title": "",
+      "error": "",
+      "underruns": 0,
+      "decodeUs": 0,
+      "starvedMs": 0,
+      "bufferBytes": 0
+    },
+    "app": {
+      "playing": false,
+      "name": "",
+      "error": ""
+    },
+    "alert": {
+      "playing": false,
+      "name": "",
+      "error": ""
+    },
+    "stations": []
+  }
+}

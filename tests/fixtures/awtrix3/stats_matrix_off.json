@@ -1,0 +1,8 @@
+{
+  "topic": "awtrix_t/stats",
+  "payload": {"bat": 88, "bat_raw": 644, "lux": 0, "ldr_raw": 404, "ram": 139416, "bri": 0,
+              "temp": 21.4, "hum": 60, "uptime": 90061, "wifi_signal": -66, "messages": 0,
+              "version": "0.98", "indicator1": false, "indicator2": {"color": [255, 0, 0]},
+              "indicator3": {"color": [0, 0, 0]}, "app": "Time", "uid": "awtrix_000000",
+              "matrix": false, "ip_address": "192.0.2.11"}
+}

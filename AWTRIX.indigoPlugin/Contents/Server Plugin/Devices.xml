@@ -21,6 +21,7 @@
         <Name>AWTRIX Clock</Name>
         <ConfigUI>
             <Template file="Templates/template_awtrix_clock.xml" />
+            <Field id="SupportsBatteryLevel" type="checkbox" defaultValue="true" hidden="true" />
 		</ConfigUI>
         <States>
             <!-- Connection -->
@@ -31,7 +32,7 @@
             </State>
 
             <!-- Hardware Stats -->
-            <State id="battery">
+            <State id="batteryLevel">
                 <ValueType>Number</ValueType>
                 <TriggerLabel>Battery Level changed</TriggerLabel>
                 <ControlPageLabel>Battery</ControlPageLabel>
@@ -76,6 +77,11 @@
                 <TriggerLabel>Uptime changed</TriggerLabel>
                 <ControlPageLabel>Uptime</ControlPageLabel>
             </State>
+            <State id="firmware">
+                <ValueType>String</ValueType>
+                <TriggerLabel>Firmware changed</TriggerLabel>
+                <ControlPageLabel>Firmware</ControlPageLabel>
+            </State>
             <State id="firmwareVersion">
                 <ValueType>String</ValueType>
                 <TriggerLabel>Firmware Version changed</TriggerLabel>
@@ -107,6 +113,85 @@
                 <ValueType>String</ValueType>
                 <TriggerLabel>Button Press changed</TriggerLabel>
                 <ControlPageLabel>Last Button</ControlPageLabel>
+            </State>
+
+            <!-- Built-in App Enable/Disable -->
+            <State id="appTimeEnabled">
+                <ValueType>Boolean</ValueType>
+                <TriggerLabel>Time App changed</TriggerLabel>
+                <ControlPageLabel>Time App</ControlPageLabel>
+            </State>
+            <State id="appDateEnabled">
+                <ValueType>Boolean</ValueType>
+                <TriggerLabel>Date App changed</TriggerLabel>
+                <ControlPageLabel>Date App</ControlPageLabel>
+            </State>
+            <State id="appTemperatureEnabled">
+                <ValueType>Boolean</ValueType>
+                <TriggerLabel>Temperature App changed</TriggerLabel>
+                <ControlPageLabel>Temp App</ControlPageLabel>
+            </State>
+            <State id="appHumidityEnabled">
+                <ValueType>Boolean</ValueType>
+                <TriggerLabel>Humidity App changed</TriggerLabel>
+                <ControlPageLabel>Humidity App</ControlPageLabel>
+            </State>
+            <State id="appBatteryEnabled">
+                <ValueType>Boolean</ValueType>
+                <TriggerLabel>Battery App changed</TriggerLabel>
+                <ControlPageLabel>Battery App</ControlPageLabel>
+            </State>
+
+            <!-- Settings -->
+            <State id="appDisplayTime">
+                <ValueType>Number</ValueType>
+                <TriggerLabel>App Display Time changed</TriggerLabel>
+                <ControlPageLabel>App Display Time</ControlPageLabel>
+            </State>
+            <State id="volume">
+                <ValueType>Number</ValueType>
+                <TriggerLabel>Volume changed</TriggerLabel>
+                <ControlPageLabel>Volume</ControlPageLabel>
+            </State>
+            <State id="transitionEffect">
+                <ValueType>String</ValueType>
+                <TriggerLabel>Transition Effect changed</TriggerLabel>
+                <ControlPageLabel>Transition Effect</ControlPageLabel>
+            </State>
+            <State id="transitionSpeed">
+                <ValueType>Number</ValueType>
+                <TriggerLabel>Transition Speed changed</TriggerLabel>
+                <ControlPageLabel>Transition Speed</ControlPageLabel>
+            </State>
+            <State id="scrollSpeed">
+                <ValueType>Number</ValueType>
+                <TriggerLabel>Scroll Speed changed</TriggerLabel>
+                <ControlPageLabel>Scroll Speed</ControlPageLabel>
+            </State>
+            <State id="autoTransition">
+                <ValueType>Boolean</ValueType>
+                <TriggerLabel>Auto App Switching changed</TriggerLabel>
+                <ControlPageLabel>Auto App Switching</ControlPageLabel>
+            </State>
+            <State id="autoBrightness">
+                <ValueType>Boolean</ValueType>
+                <TriggerLabel>Auto Brightness changed</TriggerLabel>
+                <ControlPageLabel>Auto Brightness</ControlPageLabel>
+            </State>
+            <State id="uppercase">
+                <ValueType>Boolean</ValueType>
+                <TriggerLabel>Uppercase Text changed</TriggerLabel>
+                <ControlPageLabel>Uppercase Text</ControlPageLabel>
+            </State>
+            <State id="useCelsius">
+                <ValueType>Boolean</ValueType>
+                <TriggerLabel>Celsius changed</TriggerLabel>
+                <ControlPageLabel>Celsius</ControlPageLabel>
+            </State>
+            <State id="textColor">
+                <ValueType>String</ValueType>
+                <TriggerLabel>Text Color changed</TriggerLabel>
+                <ControlPageLabel>Text Color</ControlPageLabel>
             </State>
 
             <!-- Indicators -->

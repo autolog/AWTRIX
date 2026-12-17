@@ -258,20 +258,7 @@
             </Field>
             <Field id="TEFF" type="menu" defaultValue="unchanged">
                 <Label>Transition Effect:</Label>
-                <List>
-                    <Option value="unchanged">-- No Change --</Option>
-                    <Option value="0">Random</Option>
-                    <Option value="1">Slide</Option>
-                    <Option value="2">Dim</Option>
-                    <Option value="3">Zoom</Option>
-                    <Option value="4">Rotate</Option>
-                    <Option value="5">Pixelate</Option>
-                    <Option value="6">Curtain</Option>
-                    <Option value="7">Ripple</Option>
-                    <Option value="8">Blink</Option>
-                    <Option value="9">Reload</Option>
-                    <Option value="10">Fade</Option>
-                </List>
+                <List class="self" method="get_transition_list" dynamicReload="true"/>
             </Field>
             <Field id="TSPEED" type="textfield" defaultValue="">
                 <Label>Transition Speed (ms):</Label>
@@ -315,7 +302,7 @@
                 </List>
             </Field>
             <Field id="VOL" type="textfield" defaultValue="">
-                <Label>Volume (0-30):</Label>
+                <Label>Volume (AWTRIX 3: 0-30, NG: 0-100):</Label>
             </Field>
         </ConfigUI>
     </Action>
@@ -330,6 +317,37 @@
             </Field>
             <Field id="help-sleep" type="label" alignWithControl="true" fontSize="small" fontColor="darkgray">
                 <Label>Device will auto-wake after this duration. Can also be woken by pressing the middle button. Use Turn Off action for indefinite power off.</Label>
+            </Field>
+        </ConfigUI>
+    </Action>
+
+    <!-- Enable/Disable Built-in App -->
+    <Action id="setBuiltinApp" deviceFilter="self.awtrixClock" uiPath="DeviceActions">
+        <Name>Enable/Disable Built-in App</Name>
+        <CallbackMethod>action_set_builtin_app</CallbackMethod>
+        <ConfigUI>
+            <Field id="builtinApp" type="menu" defaultValue="TIM">
+                <Label>App:</Label>
+                <List>
+                    <Option value="TIM">Time</Option>
+                    <Option value="DAT">Date</Option>
+                    <Option value="TEMP">Temperature</Option>
+                    <Option value="HUM">Humidity</Option>
+                    <Option value="BAT">Battery</Option>
+                </List>
+            </Field>
+            <Field id="appEnabled" type="menu" defaultValue="true">
+                <Label>State:</Label>
+                <List>
+                    <Option value="true">Enabled</Option>
+                    <Option value="false">Disabled</Option>
+                </List>
+            </Field>
+            <Field id="autoReboot" type="checkbox" defaultValue="false">
+                <Label>Reboot device after change:</Label>
+            </Field>
+            <Field id="help-reboot" type="label" alignWithControl="true" fontSize="small" fontColor="darkgray">
+                <Label>AWTRIX 3 needs a reboot for built-in app changes to take effect. AWTRIX NG applies them at once and does not reboot.</Label>
             </Field>
         </ConfigUI>
     </Action>

@@ -28,6 +28,8 @@ except ImportError:
 from constants import *
 from mqttHandler import ThreadMqttHandler
 from awtrixHandler import ThreadAwtrixHandler
+import awtrix_fw
+import clock_states
 
 import_errors = []
 try:
@@ -222,6 +224,28 @@ class Plugin(indigo.PluginBase):
         except Exception as exception_error:
             self.exception_handler(exception_error, True)
 
+    # pluginProps the plugin itself writes from clock messages: saving them must not restart
+    # the device (Indigo restarts a device whenever its pluginProps change, by default)
+    PROPS_NOT_AFFECTING_COMM = frozenset({"address", "version"})
+
+    @classmethod
+    def comm_props_changed(cls, orig_props, new_props):
+        """True if pluginProps differ in anything other than PROPS_NOT_AFFECTING_COMM."""
+        def relevant(props):
+            return {k: v for k, v in dict(props).items() if k not in cls.PROPS_NOT_AFFECTING_COMM}
+        return relevant(orig_props) != relevant(new_props)
+
+    def did_device_comm_property_change(self, orig_dev, new_dev):
+        """Called by Indigo when a device's props change; True restarts the device.
+
+        A clock's address and version are updated from its own stats, so ignore those;
+        any other change (e.g. prefix or coordinator edited in the config dialog) restarts.
+        """
+        return self.comm_props_changed(orig_dev.pluginProps, new_dev.pluginProps)
+
+    # Same method under Indigo's classic camelCase callback name
+    didDeviceCommPropertyChange = did_device_comm_property_change
+
     def device_stop_comm(self, dev):
         try:
             if dev.deviceTypeId == "awtrixCoordinator":
@@ -254,7 +278,7 @@ class Plugin(indigo.PluginBase):
             self.globals[AX][dev_id][MQTT_SUBSCRIBED_TOPICS] = set()
 
             # Collect prefixes from any already-started clock devices linked to this coordinator
-            for clock_dev_id, clock_details in self.globals[AX_CLOCKS].items():
+            for clock_dev_id, clock_details in list(self.globals[AX_CLOCKS].items()):
                 if clock_details.get(AWTRIX_COORDINATOR_DEV_ID) == dev_id:
                     awtrix_prefix = clock_details.get(AWTRIX_PREFIX, "")
                     if awtrix_prefix:
@@ -325,7 +349,7 @@ class Plugin(indigo.PluginBase):
             if not coordinator_dev_id_str or not awtrix_prefix:
                 self.logger.warning(f"AWTRIX Clock '{dev.name}': Coordinator or prefix not configured")
                 dev.updateStateOnServer(key="status", value="not configured")
-                dev.updateStateImageOnServer(indigo.kStateImageSel.SensorOff)
+                dev.updateStateImageOnServer(indigo.kStateImageSel.TimerOff)
                 return
 
             coordinator_dev_id = int(coordinator_dev_id_str)
@@ -334,6 +358,7 @@ class Plugin(indigo.PluginBase):
                 self.globals[AX_CLOCKS][dev_id] = {
                     AWTRIX_COORDINATOR_DEV_ID: coordinator_dev_id,
                     AWTRIX_PREFIX: awtrix_prefix,
+                    CLOCK_FIRMWARE: self.FIRMWARE_STATE_TO_ID.get(dev.states.get("firmware", ""), ""),
                 }
 
             # Register prefix mapping
@@ -356,21 +381,21 @@ class Plugin(indigo.PluginBase):
                         {"key": "brightnessLevel", "value": 0, "uiValue": "connecting ..."},
                     ]
                     dev.updateStatesOnServer(key_value_list)
-                    dev.updateStateImageOnServer(indigo.kStateImageSel.TimerOn)
+                    dev.updateStateImageOnServer(indigo.kStateImageSel.TimerOff)
                 else:
                     key_value_list = [
                         {"key": "status", "value": "waiting for coordinator"},
                         {"key": "brightnessLevel", "value": 0, "uiValue": "waiting for coordinator"},
                     ]
                     dev.updateStatesOnServer(key_value_list)
-                    dev.updateStateImageOnServer(indigo.kStateImageSel.SensorOff)
+                    dev.updateStateImageOnServer(indigo.kStateImageSel.TimerOff)
             else:
                 key_value_list = [
                     {"key": "status", "value": "waiting for coordinator"},
                     {"key": "brightnessLevel", "value": 0, "uiValue": "waiting for coordinator"},
                 ]
                 dev.updateStatesOnServer(key_value_list)
-                dev.updateStateImageOnServer(indigo.kStateImageSel.SensorOff)
+                dev.updateStateImageOnServer(indigo.kStateImageSel.TimerOff)
 
             self.logger.info(f"AWTRIX Clock '{dev.name}' started (prefix: {awtrix_prefix})")
 
@@ -405,7 +430,7 @@ class Plugin(indigo.PluginBase):
                     del self.globals[AX_CLOCKS][dev_id]
 
             dev.updateStateOnServer(key="status", value="stopped")
-            dev.updateStateImageOnServer(indigo.kStateImageSel.SensorOff)
+            dev.updateStateImageOnServer(indigo.kStateImageSel.TimerOff)
 
             self.logger.info(f"AWTRIX Clock '{dev.name}' stopped")
 
@@ -434,10 +459,23 @@ class Plugin(indigo.PluginBase):
                 except ValueError:
                     errors_dict["mqtt_broker_port"] = "Port must be a number"
 
-                # Encrypt password if not already encoded
-                if not values_dict.get("mqtt_password_is_encoded", False):
-                    password = values_dict.get("mqtt_password", "")
-                    if password:
+                # Encrypt the password unless the field still holds the stored encrypted
+                # value (i.e. the user didn't change it). The only reliable test is to
+                # try decrypting with the stored key — anything that fails is plaintext.
+                password = values_dict.get("mqtt_password", "")
+                if password == "":
+                    values_dict["mqtt_password_encryption_key"] = ""
+                    values_dict["mqtt_password_is_encoded"] = False
+                else:
+                    stored_key = values_dict.get("mqtt_password_encryption_key", "")
+                    already_encrypted = False
+                    if stored_key:
+                        try:
+                            decode(stored_key.encode(), password.encode())
+                            already_encrypted = True
+                        except Exception:
+                            already_encrypted = False
+                    if not already_encrypted:
                         key, encrypted_password = encode(password)
                         values_dict["mqtt_password"] = encrypted_password.decode()
                         values_dict["mqtt_password_encryption_key"] = key.decode()
@@ -455,6 +493,8 @@ class Plugin(indigo.PluginBase):
                     errors_dict["awtrix_prefix"] = "AWTRIX MQTT prefix is required"
                 elif " " in awtrix_prefix:
                     errors_dict["awtrix_prefix"] = "AWTRIX prefix cannot contain spaces"
+
+                values_dict["SupportsBatteryLevel"] = True
 
             if len(errors_dict) > 0:
                 return False, values_dict, errors_dict
@@ -480,6 +520,25 @@ class Plugin(indigo.PluginBase):
         except Exception as exception_error:
             self.exception_handler(exception_error, True)
             return [("", "- Error -")]
+
+    def get_transition_list(self, filter="", values_dict=None, type_id="", target_id=0):
+        """Transition Effect menu for Update Settings, built for the selected clock.
+
+        AWTRIX NG: the names the clock reports in state/capabilities (value = name).
+        AWTRIX 3, or NG not yet heard from: the numbered AWTRIX 3 list (value = number,
+        which the NG builder also converts to the matching name).
+        """
+        options = [("unchanged", "-- No Change --")]
+        try:
+            clock_details = self.globals[AX_CLOCKS].get(int(target_id or 0), {})
+            reported = clock_details.get("cached_transitions") or []
+            if self._firmware(int(target_id or 0)) is awtrix_fw.awtrix_ng and reported:
+                options.extend((name, name) for name in reported)
+            else:
+                options.extend((str(i), name) for i, name in enumerate(awtrix_fw.awtrix3.TRANSITION_NAMES))
+        except Exception as exception_error:
+            self.exception_handler(exception_error, True)
+        return options
 
     # ========================================================================
     # === MQTT Publish Helper ================================================
@@ -513,6 +572,35 @@ class Plugin(indigo.PluginBase):
             return False
 
     # ========================================================================
+    # === Firmware helpers ===================================================
+    # ========================================================================
+
+    def _clock_prefix(self, dev_id):
+        """MQTT prefix of a registered clock, or "" if unknown."""
+        return self.globals[AX_CLOCKS].get(dev_id, {}).get(AWTRIX_PREFIX, "")
+
+    def _firmware(self, dev_id):
+        """The awtrix_fw module that builds messages for this clock's firmware.
+
+        The firmware is detected from the clock's own messages (awtrixHandler) and
+        remembered in the clock's "firmware" state; until known, AWTRIX 3 is assumed.
+        """
+        return awtrix_fw.module_for(self.globals[AX_CLOCKS].get(dev_id, {}).get(CLOCK_FIRMWARE))
+
+    # "firmware" state value -> awtrix_fw firmware id
+    FIRMWARE_STATE_TO_ID = {awtrix_fw.awtrix3.NAME: awtrix_fw.FIRMWARE_AWTRIX3,
+                            awtrix_fw.awtrix_ng.NAME: awtrix_fw.FIRMWARE_AWTRIX_NG}
+
+    def _publish_messages(self, dev_id, messages):
+        """Publish a list of awtrix_fw Messages via the clock's coordinator."""
+        for message in messages:
+            self.publish_mqtt(dev_id, message.topic, message.payload)
+
+    @staticmethod
+    def _percent_to_255(percent):
+        return int((percent * 255) / 100)
+
+    # ========================================================================
     # === Device Actions (Dimmer) ============================================
     # ========================================================================
 
@@ -528,57 +616,43 @@ class Plugin(indigo.PluginBase):
             if dev_id not in self.globals[AX_CLOCKS]:
                 return
 
-            awtrix_prefix = self.globals[AX_CLOCKS][dev_id].get(AWTRIX_PREFIX, "")
+            awtrix_prefix = self._clock_prefix(dev_id)
             if not awtrix_prefix:
                 return
 
+            fw = self._firmware(dev_id)
+
             # ##### TURN ON ######
             if action.deviceAction == indigo.kDeviceAction.TurnOn:
-                topic = f"{awtrix_prefix}/power"
-                payload = json.dumps({"power": True})
-                self.publish_mqtt(dev_id, topic, payload)
+                self._publish_messages(dev_id, fw.power(awtrix_prefix, True))
                 self.logger.info(f'sending "turn on" to "{dev.name}"')
 
             # ##### TURN OFF ######
             elif action.deviceAction == indigo.kDeviceAction.TurnOff:
-                topic = f"{awtrix_prefix}/power"
-                payload = json.dumps({"power": False})
-                self.publish_mqtt(dev_id, topic, payload)
+                self._publish_messages(dev_id, fw.power(awtrix_prefix, False))
                 self.logger.info(f'sending "turn off" to "{dev.name}"')
 
             # ##### TOGGLE ######
             elif action.deviceAction == indigo.kDeviceAction.Toggle:
-                new_state = not dev.onState
-                topic = f"{awtrix_prefix}/power"
-                payload = json.dumps({"power": new_state})
-                self.publish_mqtt(dev_id, topic, payload)
+                self._publish_messages(dev_id, fw.power(awtrix_prefix, not dev.onState))
                 self.logger.info(f'sending "toggle" to "{dev.name}"')
 
             # ##### SET BRIGHTNESS ######
             elif action.deviceAction == indigo.kDeviceAction.SetBrightness:
                 new_brightness = int(action.actionValue)  # 0-100
-                new_bri_255 = int((new_brightness * 255) / 100)
-                topic = f"{awtrix_prefix}/settings"
-                payload = json.dumps({"BRI": new_bri_255})
-                self.publish_mqtt(dev_id, topic, payload)
+                self._publish_messages(dev_id, fw.set_brightness(awtrix_prefix, self._percent_to_255(new_brightness)))
                 self.logger.info(f'sending "set brightness to {new_brightness}%" to "{dev.name}"')
 
             # ##### BRIGHTEN BY ######
             elif action.deviceAction == indigo.kDeviceAction.BrightenBy:
                 new_brightness = min(dev.brightness + int(action.actionValue), 100)
-                new_bri_255 = int((new_brightness * 255) / 100)
-                topic = f"{awtrix_prefix}/settings"
-                payload = json.dumps({"BRI": new_bri_255})
-                self.publish_mqtt(dev_id, topic, payload)
+                self._publish_messages(dev_id, fw.set_brightness(awtrix_prefix, self._percent_to_255(new_brightness)))
                 self.logger.info(f'sending "brighten by {int(action.actionValue)}%" to "{dev.name}"')
 
             # ##### DIM BY ######
             elif action.deviceAction == indigo.kDeviceAction.DimBy:
                 new_brightness = max(dev.brightness - int(action.actionValue), 0)
-                new_bri_255 = int((new_brightness * 255) / 100)
-                topic = f"{awtrix_prefix}/settings"
-                payload = json.dumps({"BRI": new_bri_255})
-                self.publish_mqtt(dev_id, topic, payload)
+                self._publish_messages(dev_id, fw.set_brightness(awtrix_prefix, self._percent_to_255(new_brightness)))
                 self.logger.info(f'sending "dim by {int(action.actionValue)}%" to "{dev.name}"')
 
         except Exception as exception_error:
@@ -592,43 +666,28 @@ class Plugin(indigo.PluginBase):
         """Send a notification to the AWTRIX device."""
         try:
             dev_id = dev.id
-            awtrix_prefix = self.globals[AX_CLOCKS].get(dev_id, {}).get(AWTRIX_PREFIX, "")
+            awtrix_prefix = self._clock_prefix(dev_id)
             if not awtrix_prefix:
                 return
 
-            payload = {}
-
             text = self.substitute(plugin_action.props.get("text", ""))
-            if text:
-                payload["text"] = text
-
-            icon = self.substitute(plugin_action.props.get("icon", ""))
-            if icon:
-                payload["icon"] = icon
-
-            color = self.substitute(plugin_action.props.get("color", ""))
-            if color:
-                payload["color"] = color
-
             try:
                 duration = int(self.substitute(plugin_action.props.get("duration", "5")))
-                payload["duration"] = duration
             except ValueError:
-                payload["duration"] = 5
+                duration = 5
 
-            sound = self.substitute(plugin_action.props.get("sound", ""))
-            if sound:
-                payload["sound"] = sound
-
-            if plugin_action.props.get("hold", False):
-                payload["hold"] = True
-
-            if plugin_action.props.get("rainbow", False):
-                payload["rainbow"] = True
-
-            topic = f"{awtrix_prefix}/notify"
-            self.publish_mqtt(dev_id, topic, json.dumps(payload))
-            self.logger.info(f'sent notification to "{dev.name}": {text}')
+            messages = self._firmware(dev_id).notify(
+                awtrix_prefix,
+                text=text,
+                icon=self.substitute(plugin_action.props.get("icon", "")),
+                color=self.substitute(plugin_action.props.get("color", "")),
+                duration_s=duration,
+                sound=self.substitute(plugin_action.props.get("sound", "")),
+                hold=bool(plugin_action.props.get("hold", False)),
+                rainbow=bool(plugin_action.props.get("rainbow", False)),
+            )
+            self._publish_messages(dev_id, messages)
+            self.logger.debug(f'sent notification to "{dev.name}": {text}')
 
         except Exception as exception_error:
             self.exception_handler(exception_error, True)
@@ -637,13 +696,12 @@ class Plugin(indigo.PluginBase):
         """Dismiss a held notification."""
         try:
             dev_id = dev.id
-            awtrix_prefix = self.globals[AX_CLOCKS].get(dev_id, {}).get(AWTRIX_PREFIX, "")
+            awtrix_prefix = self._clock_prefix(dev_id)
             if not awtrix_prefix:
                 return
 
-            topic = f"{awtrix_prefix}/notify/dismiss"
-            self.publish_mqtt(dev_id, topic, "")
-            self.logger.info(f'dismissed notification on "{dev.name}"')
+            self._publish_messages(dev_id, self._firmware(dev_id).dismiss_notification(awtrix_prefix))
+            self.logger.debug(f'dismissed notification on "{dev.name}"')
 
         except Exception as exception_error:
             self.exception_handler(exception_error, True)
@@ -652,15 +710,15 @@ class Plugin(indigo.PluginBase):
         """Navigate to next or previous app."""
         try:
             dev_id = dev.id
-            awtrix_prefix = self.globals[AX_CLOCKS].get(dev_id, {}).get(AWTRIX_PREFIX, "")
+            awtrix_prefix = self._clock_prefix(dev_id)
             if not awtrix_prefix:
                 return
 
+            fw = self._firmware(dev_id)
             direction = plugin_action.props.get("direction", "next")
-            suffix = "nextapp" if direction == "next" else "previousapp"
-            topic = f"{awtrix_prefix}/{suffix}"
-            self.publish_mqtt(dev_id, topic, "")
-            self.logger.info(f'sending "{direction} app" to "{dev.name}"')
+            messages = fw.next_app(awtrix_prefix) if direction == "next" else fw.previous_app(awtrix_prefix)
+            self._publish_messages(dev_id, messages)
+            self.logger.debug(f'sending "{direction} app" to "{dev.name}"')
 
         except Exception as exception_error:
             self.exception_handler(exception_error, True)
@@ -669,7 +727,7 @@ class Plugin(indigo.PluginBase):
         """Create or update a custom app on the AWTRIX device."""
         try:
             dev_id = dev.id
-            awtrix_prefix = self.globals[AX_CLOCKS].get(dev_id, {}).get(AWTRIX_PREFIX, "")
+            awtrix_prefix = self._clock_prefix(dev_id)
             if not awtrix_prefix:
                 return
 
@@ -678,56 +736,45 @@ class Plugin(indigo.PluginBase):
                 self.logger.warning(f"Update Custom App: app name is required")
                 return
 
-            payload = {}
-
-            text = self.substitute(plugin_action.props.get("text", ""))
-            if text:
-                payload["text"] = text
-
-            icon = self.substitute(plugin_action.props.get("icon", ""))
-            if icon:
-                payload["icon"] = icon
-
-            color = self.substitute(plugin_action.props.get("color", ""))
-            if color:
-                payload["color"] = color
-
-            duration = self.substitute(plugin_action.props.get("duration", ""))
-            if duration:
+            duration = None
+            duration_text = self.substitute(plugin_action.props.get("duration", ""))
+            if duration_text:
                 try:
-                    payload["duration"] = int(duration)
+                    duration = int(duration_text)
                 except ValueError:
                     pass
 
-            lifetime = self.substitute(plugin_action.props.get("lifetime", "0"))
             try:
-                lifetime_int = int(lifetime)
-                if lifetime_int > 0:
-                    payload["lifetime"] = lifetime_int
+                lifetime = int(self.substitute(plugin_action.props.get("lifetime", "0")))
             except ValueError:
-                pass
+                lifetime = None
 
-            if plugin_action.props.get("rainbow", False):
-                payload["rainbow"] = True
-
-            if plugin_action.props.get("noScroll", False):
-                payload["noScroll"] = True
-
-            progress = self.substitute(plugin_action.props.get("progress", "-1"))
             try:
-                progress_int = int(progress)
-                if progress_int >= 0:
-                    payload["progress"] = progress_int
-                    progress_color = self.substitute(plugin_action.props.get("progressC", ""))
-                    if progress_color:
-                        payload["progressC"] = progress_color
+                progress = int(self.substitute(plugin_action.props.get("progress", "-1")))
             except ValueError:
-                pass
+                progress = None
+            progress_color = None
+            if progress is not None and progress >= 0:
+                progress_color = self.substitute(plugin_action.props.get("progressC", ""))
 
-            topic = f"{awtrix_prefix}/custom/{app_name}"
-            self.publish_mqtt(dev_id, topic, json.dumps(payload))
-            self.logger.info(f'updated custom app "{app_name}" on "{dev.name}"')
+            messages = self._firmware(dev_id).custom_app(
+                awtrix_prefix,
+                app_name,
+                text=self.substitute(plugin_action.props.get("text", "")),
+                icon=self.substitute(plugin_action.props.get("icon", "")),
+                color=self.substitute(plugin_action.props.get("color", "")),
+                duration_s=duration,
+                lifetime_s=lifetime,
+                rainbow=bool(plugin_action.props.get("rainbow", False)),
+                no_scroll=bool(plugin_action.props.get("noScroll", False)),
+                progress=progress,
+                progress_color=progress_color,
+            )
+            self._publish_messages(dev_id, messages)
+            self.logger.debug(f'updated custom app "{app_name}" on "{dev.name}"')
 
+        except ValueError as value_error:
+            self.logger.warning(f'Update Custom App on "{dev.name}": {value_error}')
         except Exception as exception_error:
             self.exception_handler(exception_error, True)
 
@@ -735,7 +782,7 @@ class Plugin(indigo.PluginBase):
         """Remove a custom app from the AWTRIX device."""
         try:
             dev_id = dev.id
-            awtrix_prefix = self.globals[AX_CLOCKS].get(dev_id, {}).get(AWTRIX_PREFIX, "")
+            awtrix_prefix = self._clock_prefix(dev_id)
             if not awtrix_prefix:
                 return
 
@@ -744,10 +791,11 @@ class Plugin(indigo.PluginBase):
                 self.logger.warning(f"Remove Custom App: app name is required")
                 return
 
-            topic = f"{awtrix_prefix}/custom/{app_name}"
-            self.publish_mqtt(dev_id, topic, "")
-            self.logger.info(f'removed custom app "{app_name}" from "{dev.name}"')
+            self._publish_messages(dev_id, self._firmware(dev_id).remove_custom_app(awtrix_prefix, app_name))
+            self.logger.debug(f'removed custom app "{app_name}" from "{dev.name}"')
 
+        except ValueError as value_error:
+            self.logger.warning(f'Remove Custom App on "{dev.name}": {value_error}')
         except Exception as exception_error:
             self.exception_handler(exception_error, True)
 
@@ -755,34 +803,23 @@ class Plugin(indigo.PluginBase):
         """Set a colored indicator on the AWTRIX device."""
         try:
             dev_id = dev.id
-            awtrix_prefix = self.globals[AX_CLOCKS].get(dev_id, {}).get(AWTRIX_PREFIX, "")
+            awtrix_prefix = self._clock_prefix(dev_id)
             if not awtrix_prefix:
                 return
 
             indicator_num = plugin_action.props.get("indicatorNumber", "1")
             color = self.substitute(plugin_action.props.get("color", "#FF0000"))
 
-            payload = {"color": color}
+            def optional_int(prop):
+                try:
+                    return int(self.substitute(plugin_action.props.get(prop, "0")))
+                except ValueError:
+                    return None
 
-            blink = self.substitute(plugin_action.props.get("blink", "0"))
-            try:
-                blink_int = int(blink)
-                if blink_int > 0:
-                    payload["blink"] = blink_int
-            except ValueError:
-                pass
-
-            fade = self.substitute(plugin_action.props.get("fade", "0"))
-            try:
-                fade_int = int(fade)
-                if fade_int > 0:
-                    payload["fade"] = fade_int
-            except ValueError:
-                pass
-
-            topic = f"{awtrix_prefix}/indicator{indicator_num}"
-            self.publish_mqtt(dev_id, topic, json.dumps(payload))
-            self.logger.info(f'set indicator {indicator_num} on "{dev.name}" to {color}')
+            messages = self._firmware(dev_id).set_indicator(
+                awtrix_prefix, indicator_num, color, blink_ms=optional_int("blink"), fade_ms=optional_int("fade"))
+            self._publish_messages(dev_id, messages)
+            self.logger.debug(f'set indicator {indicator_num} on "{dev.name}" to {color}')
 
         except Exception as exception_error:
             self.exception_handler(exception_error, True)
@@ -791,14 +828,13 @@ class Plugin(indigo.PluginBase):
         """Clear a colored indicator on the AWTRIX device."""
         try:
             dev_id = dev.id
-            awtrix_prefix = self.globals[AX_CLOCKS].get(dev_id, {}).get(AWTRIX_PREFIX, "")
+            awtrix_prefix = self._clock_prefix(dev_id)
             if not awtrix_prefix:
                 return
 
             indicator_num = plugin_action.props.get("indicatorNumber", "1")
-            topic = f"{awtrix_prefix}/indicator{indicator_num}"
-            self.publish_mqtt(dev_id, topic, json.dumps({"color": "0"}))
-            self.logger.info(f'cleared indicator {indicator_num} on "{dev.name}"')
+            self._publish_messages(dev_id, self._firmware(dev_id).clear_indicator(awtrix_prefix, indicator_num))
+            self.logger.debug(f'cleared indicator {indicator_num} on "{dev.name}"')
 
         except Exception as exception_error:
             self.exception_handler(exception_error, True)
@@ -807,7 +843,7 @@ class Plugin(indigo.PluginBase):
         """Switch to a specific app by name."""
         try:
             dev_id = dev.id
-            awtrix_prefix = self.globals[AX_CLOCKS].get(dev_id, {}).get(AWTRIX_PREFIX, "")
+            awtrix_prefix = self._clock_prefix(dev_id)
             if not awtrix_prefix:
                 return
 
@@ -816,9 +852,8 @@ class Plugin(indigo.PluginBase):
                 self.logger.warning(f"Switch App: app name is required")
                 return
 
-            topic = f"{awtrix_prefix}/switch"
-            self.publish_mqtt(dev_id, topic, json.dumps({"name": app_name}))
-            self.logger.info(f'switching to app "{app_name}" on "{dev.name}"')
+            self._publish_messages(dev_id, self._firmware(dev_id).switch_app(awtrix_prefix, app_name))
+            self.logger.debug(f'switching to app "{app_name}" on "{dev.name}"')
 
         except Exception as exception_error:
             self.exception_handler(exception_error, True)
@@ -827,7 +862,7 @@ class Plugin(indigo.PluginBase):
         """Play a sound on the AWTRIX device."""
         try:
             dev_id = dev.id
-            awtrix_prefix = self.globals[AX_CLOCKS].get(dev_id, {}).get(AWTRIX_PREFIX, "")
+            awtrix_prefix = self._clock_prefix(dev_id)
             if not awtrix_prefix:
                 return
 
@@ -837,14 +872,13 @@ class Plugin(indigo.PluginBase):
                 self.logger.warning(f"Play Sound: sound value is required")
                 return
 
+            fw = self._firmware(dev_id)
             if sound_type == "file":
-                topic = f"{awtrix_prefix}/sound"
-                self.publish_mqtt(dev_id, topic, json.dumps({"sound": sound}))
-                self.logger.info(f'playing sound file "{sound}" on "{dev.name}"')
+                self._publish_messages(dev_id, fw.play_sound(awtrix_prefix, sound))
+                self.logger.debug(f'playing sound file "{sound}" on "{dev.name}"')
             else:
-                topic = f"{awtrix_prefix}/rtttl"
-                self.publish_mqtt(dev_id, topic, sound)
-                self.logger.info(f'playing RTTTL sound on "{dev.name}"')
+                self._publish_messages(dev_id, fw.play_rtttl(awtrix_prefix, sound))
+                self.logger.debug(f'playing RTTTL sound on "{dev.name}"')
 
         except Exception as exception_error:
             self.exception_handler(exception_error, True)
@@ -853,7 +887,7 @@ class Plugin(indigo.PluginBase):
         """Send a raw MQTT message to the AWTRIX device."""
         try:
             dev_id = dev.id
-            awtrix_prefix = self.globals[AX_CLOCKS].get(dev_id, {}).get(AWTRIX_PREFIX, "")
+            awtrix_prefix = self._clock_prefix(dev_id)
             if not awtrix_prefix:
                 return
 
@@ -872,10 +906,26 @@ class Plugin(indigo.PluginBase):
                     self.logger.warning(f"Send Raw JSON: invalid JSON payload - {json_error}")
                     return
 
-            topic = f"{awtrix_prefix}/{topic_suffix}"
-            self.publish_mqtt(dev_id, topic, payload)
-            self.logger.info(f'sent raw MQTT to "{dev.name}": {topic}')
+            fw = self._firmware(dev_id)
+            if fw is awtrix_fw.awtrix_ng and not topic_suffix.startswith("cmd/"):
+                # An AWTRIX 3 style message (e.g. from an automation written for AWTRIX 3):
+                # translate the forms we know, as NG silently ignores other topics
+                translated = fw.translate_awtrix3_raw(topic_suffix, payload)
+                if translated is None:
+                    self.logger.warning(f'Send Raw JSON: "{dev.name}" runs AWTRIX NG, which ignores topic '
+                                        f'"{topic_suffix}" (NG commands start with cmd/); sent unchanged')
+                else:
+                    topic_suffix, payload, dropped = translated
+                    if dropped:
+                        self.logger.warning(f'Send Raw JSON: AWTRIX 3 keys not supported on AWTRIX NG '
+                                            f'and left out for "{dev.name}": {", ".join(dropped)}')
 
+            messages = fw.raw(awtrix_prefix, topic_suffix, payload)
+            self._publish_messages(dev_id, messages)
+            self.logger.debug(f'sent raw MQTT to "{dev.name}": {messages[0].topic}')
+
+        except ValueError as value_error:
+            self.logger.warning(f'Send Raw JSON on "{dev.name}": {value_error}')
         except Exception as exception_error:
             self.exception_handler(exception_error, True)
 
@@ -885,39 +935,35 @@ class Plugin(indigo.PluginBase):
         """Set or disable the mood light on the AWTRIX device."""
         try:
             dev_id = dev.id
-            awtrix_prefix = self.globals[AX_CLOCKS].get(dev_id, {}).get(AWTRIX_PREFIX, "")
+            awtrix_prefix = self._clock_prefix(dev_id)
             if not awtrix_prefix:
                 return
 
-            topic = f"{awtrix_prefix}/moodlight"
+            fw = self._firmware(dev_id)
             mood_mode = plugin_action.props.get("moodMode", "color")
 
             if mood_mode == "off":
-                self.publish_mqtt(dev_id, topic, "")
-                self.logger.info(f'disabled mood light on "{dev.name}"')
+                self._publish_messages(dev_id, fw.mood_light_off(awtrix_prefix))
+                self.logger.debug(f'disabled mood light on "{dev.name}"')
                 return
 
-            payload = {}
-
             try:
-                brightness = int(self.substitute(plugin_action.props.get("brightness", "170")))
-                payload["brightness"] = max(0, min(255, brightness))
+                brightness = max(0, min(255, int(self.substitute(plugin_action.props.get("brightness", "170")))))
             except ValueError:
-                payload["brightness"] = 170
+                brightness = 170
 
             if mood_mode == "kelvin":
                 try:
                     kelvin = int(self.substitute(plugin_action.props.get("kelvin", "2300")))
-                    payload["kelvin"] = kelvin
                 except ValueError:
-                    payload["kelvin"] = 2300
+                    kelvin = 2300
+                messages = fw.mood_light(awtrix_prefix, brightness, kelvin=kelvin)
             else:
                 color = self.substitute(plugin_action.props.get("moodColor", "#FFFFFF"))
-                if color:
-                    payload["color"] = color
+                messages = fw.mood_light(awtrix_prefix, brightness, color=color)
 
-            self.publish_mqtt(dev_id, topic, json.dumps(payload))
-            self.logger.info(f'set mood light on "{dev.name}" ({mood_mode})')
+            self._publish_messages(dev_id, messages)
+            self.logger.debug(f'set mood light on "{dev.name}" ({mood_mode})')
 
         except Exception as exception_error:
             self.exception_handler(exception_error, True)
@@ -926,48 +972,58 @@ class Plugin(indigo.PluginBase):
         """Update AWTRIX device settings."""
         try:
             dev_id = dev.id
-            awtrix_prefix = self.globals[AX_CLOCKS].get(dev_id, {}).get(AWTRIX_PREFIX, "")
+            awtrix_prefix = self._clock_prefix(dev_id)
             if not awtrix_prefix:
                 return
 
-            payload = {}
+            settings = {}
 
-            # Integer settings (text fields)
-            for key in ("ATIME", "TSPEED", "SSPEED", "VOL"):
+            # Integer settings (text fields): Actions.xml field id -> neutral setting name
+            for key, neutral in (("ATIME", "app_duration_s"), ("TSPEED", "transition_speed_ms"),
+                                 ("SSPEED", "scroll_speed"), ("VOL", "volume")):
                 value = self.substitute(plugin_action.props.get(key, "")).strip()
                 if value:
                     try:
-                        payload[key] = int(value)
+                        settings[neutral] = int(value)
                     except ValueError:
                         self.logger.warning(f'Update Settings: invalid value for {key}: "{value}"')
 
             # Menu-based integer setting (TEFF)
             teff = plugin_action.props.get("TEFF", "unchanged")
             if teff != "unchanged":
-                try:
-                    payload["TEFF"] = int(teff)
-                except ValueError:
-                    pass
+                # a number (AWTRIX 3 list) or a name (as reported by an NG clock)
+                settings["transition_effect"] = int(teff) if teff.isdigit() else teff
 
             # Boolean settings from menus
-            for key in ("ATRANS", "UPPERCASE", "ABRI", "CEL"):
+            for key, neutral in (("ATRANS", "auto_transition"), ("UPPERCASE", "uppercase"),
+                                 ("ABRI", "auto_brightness"), ("CEL", "use_celsius")):
                 value = plugin_action.props.get(key, "unchanged")
                 if value != "unchanged":
-                    payload[key] = value == "true"
+                    settings[neutral] = value == "true"
 
             # Color setting (text field)
             tcol = self.substitute(plugin_action.props.get("TCOL", "")).strip()
             if tcol:
-                payload["TCOL"] = tcol
+                settings["text_color"] = tcol
 
-            if not payload:
+            if not settings:
                 self.logger.warning(f'Update Settings on "{dev.name}": no settings changed')
                 return
 
-            topic = f"{awtrix_prefix}/settings"
-            self.publish_mqtt(dev_id, topic, json.dumps(payload))
-            self.logger.info(f'updated settings on "{dev.name}": {list(payload.keys())}')
+            messages = self._firmware(dev_id).update_settings(awtrix_prefix, **settings)
+            self._publish_messages(dev_id, messages)
+            self.logger.debug(f'updated settings on "{dev.name}": {list(settings.keys())}')
 
+            # Optimistically update settings states
+            if "app_duration_s" in settings:
+                atime = settings["app_duration_s"]
+                dev.updateStateOnServer(key="appDisplayTime", value=atime, uiValue=f"{atime}s")
+            if "volume" in settings:
+                vol = settings["volume"]
+                dev.updateStateOnServer(key="volume", value=vol, uiValue=str(vol))
+
+        except ValueError as value_error:
+            self.logger.warning(f'Update Settings on "{dev.name}": {value_error}')
         except Exception as exception_error:
             self.exception_handler(exception_error, True)
 
@@ -975,7 +1031,7 @@ class Plugin(indigo.PluginBase):
         """Put the AWTRIX device to sleep for a specified duration."""
         try:
             dev_id = dev.id
-            awtrix_prefix = self.globals[AX_CLOCKS].get(dev_id, {}).get(AWTRIX_PREFIX, "")
+            awtrix_prefix = self._clock_prefix(dev_id)
             if not awtrix_prefix:
                 return
 
@@ -988,10 +1044,43 @@ class Plugin(indigo.PluginBase):
                 self.logger.warning(f'Sleep on "{dev.name}": invalid duration value')
                 return
 
-            topic = f"{awtrix_prefix}/sleep"
-            payload = json.dumps({"sleep": sleep_seconds})
-            self.publish_mqtt(dev_id, topic, payload)
-            self.logger.info(f'sending sleep ({sleep_seconds}s) to "{dev.name}"')
+            self._publish_messages(dev_id, self._firmware(dev_id).sleep(awtrix_prefix, sleep_seconds))
+            self.logger.debug(f'sending sleep ({sleep_seconds}s) to "{dev.name}"')
+
+        except Exception as exception_error:
+            self.exception_handler(exception_error, True)
+
+    # Actions.xml builtinApp menu value -> neutral built-in app name
+    BUILTIN_APP_MENU = {"TIM": "Time", "DAT": "Date", "TEMP": "Temperature", "HUM": "Humidity", "BAT": "Battery"}
+
+    def action_set_builtin_app(self, plugin_action, dev):
+        """Enable or disable a built-in AWTRIX app."""
+        try:
+            dev_id = dev.id
+            awtrix_prefix = self._clock_prefix(dev_id)
+            if not awtrix_prefix:
+                return
+
+            fw = self._firmware(dev_id)
+            builtin_app = plugin_action.props.get("builtinApp", "TIM")
+            app_name = self.BUILTIN_APP_MENU.get(builtin_app, builtin_app)
+            app_enabled = plugin_action.props.get("appEnabled", "true") == "true"
+
+            self._publish_messages(dev_id, fw.set_builtin_app(awtrix_prefix, app_name, app_enabled))
+
+            # Optimistically update the device state
+            state_id = clock_states.BUILTIN_APP_STATES.get(app_name)
+            if state_id:
+                ui_value = "Enabled" if app_enabled else "Disabled"
+                dev.updateStateOnServer(key=state_id, value=app_enabled, uiValue=ui_value)
+
+            state = "enabled" if app_enabled else "disabled"
+            self.logger.debug(f'{state} built-in app "{app_name}" on "{dev.name}"')
+
+            # Auto-reboot if requested (AWTRIX 3 needs it for built-in app changes to take effect)
+            if fw.BUILTIN_APP_CHANGE_NEEDS_REBOOT and str(plugin_action.props.get("autoReboot", "false")).lower() == "true":
+                self._publish_messages(dev_id, fw.reboot(awtrix_prefix))
+                self.logger.debug(f'rebooting "{dev.name}" after built-in app change')
 
         except Exception as exception_error:
             self.exception_handler(exception_error, True)
@@ -1000,13 +1089,12 @@ class Plugin(indigo.PluginBase):
         """Reboot the AWTRIX device."""
         try:
             dev_id = dev.id
-            awtrix_prefix = self.globals[AX_CLOCKS].get(dev_id, {}).get(AWTRIX_PREFIX, "")
+            awtrix_prefix = self._clock_prefix(dev_id)
             if not awtrix_prefix:
                 return
 
-            topic = f"{awtrix_prefix}/reboot"
-            self.publish_mqtt(dev_id, topic, "")
-            self.logger.info(f'sending reboot to "{dev.name}"')
+            self._publish_messages(dev_id, self._firmware(dev_id).reboot(awtrix_prefix))
+            self.logger.debug(f'sending reboot to "{dev.name}"')
 
         except Exception as exception_error:
             self.exception_handler(exception_error, True)

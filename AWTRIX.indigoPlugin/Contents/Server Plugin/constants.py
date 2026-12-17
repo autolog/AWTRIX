@@ -89,6 +89,8 @@ MQTT_SUBSCRIBED_TOPICS = constant_id("MQTT_SUBSCRIBED_TOPICS")
 AWTRIX_PREFIX = constant_id("AWTRIX_PREFIX")
 AWTRIX_COORDINATOR_DEV_ID = constant_id("AWTRIX_COORDINATOR_DEV_ID")
 LAST_STATS_TIMESTAMP = constant_id("LAST_STATS_TIMESTAMP")
+SETTINGS_FETCHED = constant_id("SETTINGS_FETCHED")
+CLOCK_FIRMWARE = constant_id("CLOCK_FIRMWARE")  # awtrix_fw firmware id, e.g. "awtrix3"
 
 # Stats staleness threshold (seconds)
 STATS_STALE_THRESHOLD = 60
@@ -105,20 +107,25 @@ HANDLE_AWTRIX_EFFECTS_LIST = constant_id("HANDLE_AWTRIX_EFFECTS_LIST")
 HANDLE_AWTRIX_TRANSITIONS_LIST = constant_id("HANDLE_AWTRIX_TRANSITIONS_LIST")
 HANDLE_AWTRIX_LOOP_INFO = constant_id("HANDLE_AWTRIX_LOOP_INFO")
 HANDLE_AWTRIX_BUTTON_PRESS = constant_id("HANDLE_AWTRIX_BUTTON_PRESS")
+HANDLE_NG_STATS = constant_id("HANDLE_NG_STATS")
+HANDLE_NG_SETTINGS = constant_id("HANDLE_NG_SETTINGS")
+HANDLE_NG_CAPABILITIES = constant_id("HANDLE_NG_CAPABILITIES")
+HANDLE_NG_AVAILABILITY = constant_id("HANDLE_NG_AVAILABILITY")
+HANDLE_NG_ERROR = constant_id("HANDLE_NG_ERROR")
+HANDLE_NG_RESULT = constant_id("HANDLE_NG_RESULT")
 
-# Stats JSON key mappings to Indigo state IDs
-STATS_KEY_MAP = {
-    "bat": "battery",
-    "bat_raw": "batteryRaw",
-    "temp": "temperature",
-    "hum": "humidity",
-    "lux": "luxSensorEnabled",
-    "ldr_raw": "ldrRaw",
-    "wifi_signal": "wifiSignal",
-    "ram": "freeRam",
-    "uptime": "uptime",
-    "version": "firmwareVersion",
-    "uid": "uid",
-    "app": "currentApp",
-    "messages": "messageCount",
+# awtrix_fw.classify_topic (firmware, kind) -> queue message type
+KIND_TO_COMMAND = {
+    ("awtrix3", "stats"): HANDLE_AWTRIX_STATS,
+    ("awtrix3", "effects"): HANDLE_AWTRIX_EFFECTS_LIST,
+    ("awtrix3", "transitions"): HANDLE_AWTRIX_TRANSITIONS_LIST,
+    ("awtrix3", "loop"): HANDLE_AWTRIX_LOOP_INFO,
+    ("awtrix3", "button"): HANDLE_AWTRIX_BUTTON_PRESS,
+    ("awtrix_ng", "stats"): HANDLE_NG_STATS,
+    ("awtrix_ng", "settings"): HANDLE_NG_SETTINGS,
+    ("awtrix_ng", "capabilities"): HANDLE_NG_CAPABILITIES,
+    ("awtrix_ng", "button"): HANDLE_AWTRIX_BUTTON_PRESS,
+    ("awtrix_ng", "availability"): HANDLE_NG_AVAILABILITY,
+    ("awtrix_ng", "error"): HANDLE_NG_ERROR,
+    ("awtrix_ng", "result"): HANDLE_NG_RESULT,
 }

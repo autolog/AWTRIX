@@ -1,0 +1,920 @@
+{
+ "actions": {
+  "brighten_by_20": {
+   "published": [
+    {
+     "payload": "{\"BRI\": 178}",
+     "topic": "awtrix_t/settings"
+    }
+   ],
+   "state_updates": []
+  },
+  "brighten_past_100": {
+   "published": [
+    {
+     "payload": "{\"BRI\": 255}",
+     "topic": "awtrix_t/settings"
+    }
+   ],
+   "state_updates": []
+  },
+  "builtin_battery_off_reboot": {
+   "published": [
+    {
+     "payload": "{\"BAT\": false}",
+     "topic": "awtrix_t/settings"
+    },
+    {
+     "payload": "",
+     "topic": "awtrix_t/reboot"
+    }
+   ],
+   "state_updates": [
+    {
+     "key": "appBatteryEnabled",
+     "uiValue": "Disabled",
+     "value": false
+    }
+   ]
+  },
+  "builtin_date_reboot_bool": {
+   "published": [
+    {
+     "payload": "{\"DAT\": true}",
+     "topic": "awtrix_t/settings"
+    },
+    {
+     "payload": "",
+     "topic": "awtrix_t/reboot"
+    }
+   ],
+   "state_updates": [
+    {
+     "key": "appDateEnabled",
+     "uiValue": "Enabled",
+     "value": true
+    }
+   ]
+  },
+  "builtin_time_on": {
+   "published": [
+    {
+     "payload": "{\"TIM\": true}",
+     "topic": "awtrix_t/settings"
+    }
+   ],
+   "state_updates": [
+    {
+     "key": "appTimeEnabled",
+     "uiValue": "Enabled",
+     "value": true
+    }
+   ]
+  },
+  "clear_indicator": {
+   "published": [
+    {
+     "payload": "{\"color\": \"0\"}",
+     "topic": "awtrix_t/indicator3"
+    }
+   ],
+   "state_updates": []
+  },
+  "custom_app_bad_numbers": {
+   "published": [
+    {
+     "payload": "{\"text\": \"x\"}",
+     "topic": "awtrix_t/custom/a"
+    }
+   ],
+   "state_updates": []
+  },
+  "custom_app_full": {
+   "published": [
+    {
+     "payload": "{\"text\": \"Temp 21C\", \"icon\": \"2056\", \"color\": \"#00FF00\", \"duration\": 8, \"lifetime\": 120, \"rainbow\": true, \"noScroll\": true, \"progress\": 40, \"progressC\": \"#0000FF\"}",
+     "topic": "awtrix_t/custom/my_app"
+    }
+   ],
+   "state_updates": []
+  },
+  "custom_app_lifetime_zero": {
+   "published": [
+    {
+     "payload": "{\"text\": \"x\"}",
+     "topic": "awtrix_t/custom/a"
+    }
+   ],
+   "state_updates": []
+  },
+  "custom_app_minimal": {
+   "published": [
+    {
+     "payload": "{\"text\": \"x\"}",
+     "topic": "awtrix_t/custom/simple"
+    }
+   ],
+   "state_updates": []
+  },
+  "custom_app_no_name": {
+   "published": [],
+   "state_updates": []
+  },
+  "custom_app_progress_off_color_ignored": {
+   "published": [
+    {
+     "payload": "{\"text\": \"x\"}",
+     "topic": "awtrix_t/custom/a"
+    }
+   ],
+   "state_updates": []
+  },
+  "custom_app_roon_style": {
+   "published": [
+    {
+     "payload": "{\"text\": \"Guantanamera - James Last\", \"duration\": 15}",
+     "topic": "awtrix_t/custom/roon_915383600"
+    }
+   ],
+   "state_updates": []
+  },
+  "dim_by_30": {
+   "published": [
+    {
+     "payload": "{\"BRI\": 51}",
+     "topic": "awtrix_t/settings"
+    }
+   ],
+   "state_updates": []
+  },
+  "dim_past_0": {
+   "published": [
+    {
+     "payload": "{\"BRI\": 0}",
+     "topic": "awtrix_t/settings"
+    }
+   ],
+   "state_updates": []
+  },
+  "dismiss_notification": {
+   "published": [
+    {
+     "payload": "",
+     "topic": "awtrix_t/notify/dismiss"
+    }
+   ],
+   "state_updates": []
+  },
+  "indicator_default_colour": {
+   "published": [
+    {
+     "payload": "{\"color\": \"#FF0000\"}",
+     "topic": "awtrix_t/indicator1"
+    }
+   ],
+   "state_updates": []
+  },
+  "indicator_full": {
+   "published": [
+    {
+     "payload": "{\"color\": \"#00FF00\", \"blink\": 500, \"fade\": 300}",
+     "topic": "awtrix_t/indicator2"
+    }
+   ],
+   "state_updates": []
+  },
+  "indicator_zero_blink_fade": {
+   "published": [
+    {
+     "payload": "{\"color\": \"#123456\"}",
+     "topic": "awtrix_t/indicator3"
+    }
+   ],
+   "state_updates": []
+  },
+  "mood_bad_numbers": {
+   "published": [
+    {
+     "payload": "{\"brightness\": 170, \"kelvin\": 2300}",
+     "topic": "awtrix_t/moodlight"
+    }
+   ],
+   "state_updates": []
+  },
+  "mood_colour": {
+   "published": [
+    {
+     "payload": "{\"brightness\": 100, \"color\": \"#FF8800\"}",
+     "topic": "awtrix_t/moodlight"
+    }
+   ],
+   "state_updates": []
+  },
+  "mood_colour_empty": {
+   "published": [
+    {
+     "payload": "{\"brightness\": 0}",
+     "topic": "awtrix_t/moodlight"
+    }
+   ],
+   "state_updates": []
+  },
+  "mood_kelvin": {
+   "published": [
+    {
+     "payload": "{\"brightness\": 255, \"kelvin\": 2700}",
+     "topic": "awtrix_t/moodlight"
+    }
+   ],
+   "state_updates": []
+  },
+  "mood_off": {
+   "published": [
+    {
+     "payload": "",
+     "topic": "awtrix_t/moodlight"
+    }
+   ],
+   "state_updates": []
+  },
+  "navigate_next": {
+   "published": [
+    {
+     "payload": "",
+     "topic": "awtrix_t/nextapp"
+    }
+   ],
+   "state_updates": []
+  },
+  "navigate_previous": {
+   "published": [
+    {
+     "payload": "",
+     "topic": "awtrix_t/previousapp"
+    }
+   ],
+   "state_updates": []
+  },
+  "notify_bad_duration": {
+   "published": [
+    {
+     "payload": "{\"text\": \"Hi\", \"duration\": 5}",
+     "topic": "awtrix_t/notify"
+    }
+   ],
+   "state_updates": []
+  },
+  "notify_flags_false": {
+   "published": [
+    {
+     "payload": "{\"text\": \"Hi\", \"duration\": 5}",
+     "topic": "awtrix_t/notify"
+    }
+   ],
+   "state_updates": []
+  },
+  "notify_full": {
+   "published": [
+    {
+     "payload": "{\"text\": \"Hello\", \"icon\": \"1234\", \"color\": \"#FF0000\", \"duration\": 10, \"sound\": \"beep\", \"hold\": true, \"rainbow\": true}",
+     "topic": "awtrix_t/notify"
+    }
+   ],
+   "state_updates": []
+  },
+  "notify_minimal": {
+   "published": [
+    {
+     "payload": "{\"text\": \"Hi\", \"duration\": 5}",
+     "topic": "awtrix_t/notify"
+    }
+   ],
+   "state_updates": []
+  },
+  "raw_empty_payload": {
+   "published": [
+    {
+     "payload": "",
+     "topic": "awtrix_t/notify/dismiss"
+    }
+   ],
+   "state_updates": []
+  },
+  "raw_energy_monitor": {
+   "published": [
+    {
+     "payload": "{\"text\": [{\"t\": \"Gross \", \"c\": \"FFFFFF\"}, {\"t\": \"474W\", \"c\": \"00FFFF\"}, {\"t\": \"  Solar \", \"c\": \"FFFFFF\"}, {\"t\": \"49W\", \"c\": \"FFFF00\"}, {\"t\": \"  Net \", \"c\": \"FFFFFF\"}, {\"t\": \"425W\", \"c\": \"FF8C00\"}], \"duration\": 12, \"lifetime\": 300}",
+     "topic": "awtrix_t/custom/smappee"
+    }
+   ],
+   "state_updates": []
+  },
+  "raw_invalid_json": {
+   "published": [],
+   "state_updates": []
+  },
+  "raw_no_suffix": {
+   "published": [],
+   "state_updates": []
+  },
+  "reboot": {
+   "published": [
+    {
+     "payload": "",
+     "topic": "awtrix_t/reboot"
+    }
+   ],
+   "state_updates": []
+  },
+  "remove_custom_app": {
+   "published": [
+    {
+     "payload": "",
+     "topic": "awtrix_t/custom/my_app"
+    }
+   ],
+   "state_updates": []
+  },
+  "remove_custom_app_no_name": {
+   "published": [],
+   "state_updates": []
+  },
+  "set_brightness_33": {
+   "published": [
+    {
+     "payload": "{\"BRI\": 84}",
+     "topic": "awtrix_t/settings"
+    }
+   ],
+   "state_updates": []
+  },
+  "set_brightness_50": {
+   "published": [
+    {
+     "payload": "{\"BRI\": 127}",
+     "topic": "awtrix_t/settings"
+    }
+   ],
+   "state_updates": []
+  },
+  "settings_all": {
+   "published": [
+    {
+     "payload": "{\"ATIME\": 9, \"TSPEED\": 400, \"SSPEED\": 80, \"VOL\": 20, \"TEFF\": 3, \"ATRANS\": true, \"UPPERCASE\": false, \"ABRI\": true, \"CEL\": false, \"TCOL\": \"#FFFFFF\"}",
+     "topic": "awtrix_t/settings"
+    }
+   ],
+   "state_updates": [
+    {
+     "key": "appDisplayTime",
+     "uiValue": "9s",
+     "value": 9
+    },
+    {
+     "key": "volume",
+     "uiValue": "20",
+     "value": 20
+    }
+   ]
+  },
+  "settings_invalid_int": {
+   "published": [
+    {
+     "payload": "{\"VOL\": 5}",
+     "topic": "awtrix_t/settings"
+    }
+   ],
+   "state_updates": [
+    {
+     "key": "volume",
+     "uiValue": "5",
+     "value": 5
+    }
+   ]
+  },
+  "settings_nothing": {
+   "published": [],
+   "state_updates": []
+  },
+  "settings_teff_only": {
+   "published": [
+    {
+     "payload": "{\"TEFF\": 0}",
+     "topic": "awtrix_t/settings"
+    }
+   ],
+   "state_updates": []
+  },
+  "sleep_60": {
+   "published": [
+    {
+     "payload": "{\"sleep\": 60}",
+     "topic": "awtrix_t/sleep"
+    }
+   ],
+   "state_updates": []
+  },
+  "sleep_bad": {
+   "published": [],
+   "state_updates": []
+  },
+  "sleep_zero": {
+   "published": [],
+   "state_updates": []
+  },
+  "sound_empty": {
+   "published": [],
+   "state_updates": []
+  },
+  "sound_file": {
+   "published": [
+    {
+     "payload": "{\"sound\": \"alarm\"}",
+     "topic": "awtrix_t/sound"
+    }
+   ],
+   "state_updates": []
+  },
+  "sound_rtttl": {
+   "published": [
+    {
+     "payload": "test:d=4,o=5,b=100:c",
+     "topic": "awtrix_t/rtttl"
+    }
+   ],
+   "state_updates": []
+  },
+  "switch_app": {
+   "published": [
+    {
+     "payload": "{\"name\": \"Time\"}",
+     "topic": "awtrix_t/switch"
+    }
+   ],
+   "state_updates": []
+  },
+  "switch_app_empty": {
+   "published": [],
+   "state_updates": []
+  },
+  "toggle_from_off": {
+   "published": [
+    {
+     "payload": "{\"power\": true}",
+     "topic": "awtrix_t/power"
+    }
+   ],
+   "state_updates": []
+  },
+  "toggle_from_on": {
+   "published": [
+    {
+     "payload": "{\"power\": false}",
+     "topic": "awtrix_t/power"
+    }
+   ],
+   "state_updates": []
+  },
+  "turn_off": {
+   "published": [
+    {
+     "payload": "{\"power\": false}",
+     "topic": "awtrix_t/power"
+    }
+   ],
+   "state_updates": []
+  },
+  "turn_on": {
+   "published": [
+    {
+     "payload": "{\"power\": true}",
+     "topic": "awtrix_t/power"
+    }
+   ],
+   "state_updates": []
+  }
+ },
+ "stats": {
+  "stats_first_time_fetches_settings": {
+   "http_urls": [
+    "http://192.0.2.10/api/settings"
+   ],
+   "image_updates": [
+    "TimerOn"
+   ],
+   "props_replaced": [
+    {
+     "address": "192.0.2.10"
+    }
+   ],
+   "settings_fetched": true,
+   "state_updates": [
+    {
+     "key": "lastStatsTime",
+     "value": "<time>"
+    },
+    {
+     "key": "batteryLevel",
+     "uiValue": "65%",
+     "value": 65
+    },
+    {
+     "key": "batteryRaw",
+     "uiValue": "600 mV",
+     "value": 600
+    },
+    {
+     "key": "temperature",
+     "uiValue": "21 C",
+     "value": 21
+    },
+    {
+     "key": "humidity",
+     "uiValue": "42%",
+     "value": 42
+    },
+    {
+     "key": "luxSensorEnabled",
+     "uiValue": "Yes",
+     "value": true
+    },
+    {
+     "key": "ldrRaw",
+     "uiValue": "400",
+     "value": 400
+    },
+    {
+     "key": "wifiSignal",
+     "uiValue": "-44 dBm",
+     "value": -44
+    },
+    {
+     "key": "freeRam",
+     "uiValue": "137396",
+     "value": 137396
+    },
+    {
+     "key": "uptime",
+     "uiValue": "2h 11m",
+     "value": 7904
+    },
+    {
+     "key": "firmwareVersion",
+     "uiValue": "0.98",
+     "value": "0.98"
+    },
+    {
+     "key": "uid",
+     "uiValue": "awtrix_000000",
+     "value": "awtrix_000000"
+    },
+    {
+     "key": "currentApp",
+     "uiValue": "smappee",
+     "value": "smappee"
+    },
+    {
+     "key": "messageCount",
+     "uiValue": "1420",
+     "value": 1420
+    },
+    {
+     "key": "batteryLevel",
+     "value": 65
+    },
+    {
+     "key": "brightnessLevel",
+     "uiValue": "47",
+     "value": 47
+    },
+    {
+     "key": "onOffState",
+     "value": true
+    },
+    {
+     "key": "indicator1Active",
+     "uiValue": "Off",
+     "value": false
+    },
+    {
+     "key": "indicator2Active",
+     "uiValue": "Off",
+     "value": false
+    },
+    {
+     "key": "indicator3Active",
+     "uiValue": "Off",
+     "value": false
+    },
+    {
+     "key": "appTimeEnabled",
+     "uiValue": "Enabled",
+     "value": true
+    },
+    {
+     "key": "appDateEnabled",
+     "uiValue": "Disabled",
+     "value": false
+    },
+    {
+     "key": "appTemperatureEnabled",
+     "uiValue": "Disabled",
+     "value": false
+    },
+    {
+     "key": "appHumidityEnabled",
+     "uiValue": "Disabled",
+     "value": false
+    },
+    {
+     "key": "appBatteryEnabled",
+     "uiValue": "Enabled",
+     "value": true
+    },
+    {
+     "key": "appDisplayTime",
+     "uiValue": "2s",
+     "value": 2
+    },
+    {
+     "key": "volume",
+     "uiValue": "16",
+     "value": 16
+    },
+    {
+     "key": "status",
+     "value": "connected"
+    }
+   ]
+  },
+  "stats_matrix_off_new_address": {
+   "http_urls": [],
+   "image_updates": [
+    "TimerOff"
+   ],
+   "props_replaced": [
+    {
+     "address": "192.0.2.11"
+    }
+   ],
+   "settings_fetched": true,
+   "state_updates": [
+    {
+     "key": "lastStatsTime",
+     "value": "<time>"
+    },
+    {
+     "key": "batteryLevel",
+     "uiValue": "88%",
+     "value": 88
+    },
+    {
+     "key": "batteryRaw",
+     "uiValue": "644 mV",
+     "value": 644
+    },
+    {
+     "decimalPlaces": 1,
+     "key": "temperature",
+     "uiValue": "21.4 C",
+     "value": 21.4
+    },
+    {
+     "key": "humidity",
+     "uiValue": "60%",
+     "value": 60
+    },
+    {
+     "key": "luxSensorEnabled",
+     "uiValue": "No",
+     "value": false
+    },
+    {
+     "key": "ldrRaw",
+     "uiValue": "404",
+     "value": 404
+    },
+    {
+     "key": "wifiSignal",
+     "uiValue": "-66 dBm",
+     "value": -66
+    },
+    {
+     "key": "freeRam",
+     "uiValue": "139416",
+     "value": 139416
+    },
+    {
+     "key": "uptime",
+     "uiValue": "1d 1h 1m",
+     "value": 90061
+    },
+    {
+     "key": "firmwareVersion",
+     "uiValue": "0.98",
+     "value": "0.98"
+    },
+    {
+     "key": "uid",
+     "uiValue": "awtrix_000000",
+     "value": "awtrix_000000"
+    },
+    {
+     "key": "currentApp",
+     "uiValue": "Time",
+     "value": "Time"
+    },
+    {
+     "key": "messageCount",
+     "uiValue": "0",
+     "value": 0
+    },
+    {
+     "key": "batteryLevel",
+     "value": 88
+    },
+    {
+     "key": "brightnessLevel",
+     "uiValue": "0",
+     "value": 0
+    },
+    {
+     "key": "onOffState",
+     "value": false
+    },
+    {
+     "key": "indicator1Active",
+     "uiValue": "Off",
+     "value": false
+    },
+    {
+     "key": "indicator2Active",
+     "uiValue": "Active",
+     "value": true
+    },
+    {
+     "key": "indicator3Active",
+     "uiValue": "Off",
+     "value": false
+    },
+    {
+     "key": "status",
+     "value": "connected"
+    }
+   ]
+  },
+  "stats_settings_already_fetched": {
+   "http_urls": [],
+   "image_updates": [
+    "TimerOn"
+   ],
+   "props_replaced": [],
+   "settings_fetched": true,
+   "state_updates": [
+    {
+     "key": "lastStatsTime",
+     "value": "<time>"
+    },
+    {
+     "key": "batteryLevel",
+     "uiValue": "65%",
+     "value": 65
+    },
+    {
+     "key": "batteryRaw",
+     "uiValue": "600 mV",
+     "value": 600
+    },
+    {
+     "key": "temperature",
+     "uiValue": "21 C",
+     "value": 21
+    },
+    {
+     "key": "humidity",
+     "uiValue": "42%",
+     "value": 42
+    },
+    {
+     "key": "luxSensorEnabled",
+     "uiValue": "Yes",
+     "value": true
+    },
+    {
+     "key": "ldrRaw",
+     "uiValue": "400",
+     "value": 400
+    },
+    {
+     "key": "wifiSignal",
+     "uiValue": "-44 dBm",
+     "value": -44
+    },
+    {
+     "key": "freeRam",
+     "uiValue": "137396",
+     "value": 137396
+    },
+    {
+     "key": "uptime",
+     "uiValue": "2h 11m",
+     "value": 7904
+    },
+    {
+     "key": "firmwareVersion",
+     "uiValue": "0.98",
+     "value": "0.98"
+    },
+    {
+     "key": "uid",
+     "uiValue": "awtrix_000000",
+     "value": "awtrix_000000"
+    },
+    {
+     "key": "currentApp",
+     "uiValue": "smappee",
+     "value": "smappee"
+    },
+    {
+     "key": "messageCount",
+     "uiValue": "1420",
+     "value": 1420
+    },
+    {
+     "key": "batteryLevel",
+     "value": 65
+    },
+    {
+     "key": "brightnessLevel",
+     "uiValue": "47",
+     "value": 47
+    },
+    {
+     "key": "onOffState",
+     "value": true
+    },
+    {
+     "key": "indicator1Active",
+     "uiValue": "Off",
+     "value": false
+    },
+    {
+     "key": "indicator2Active",
+     "uiValue": "Off",
+     "value": false
+    },
+    {
+     "key": "indicator3Active",
+     "uiValue": "Off",
+     "value": false
+    },
+    {
+     "key": "status",
+     "value": "connected"
+    }
+   ]
+  }
+ },
+ "topics": {
+  "awtrix_t": null,
+  "awtrix_t/notify": null,
+  "awtrix_t/state/device": null,
+  "awtrix_t/stats": {
+   "command": "HANDLE_AWTRIX_STATS",
+   "payload": "{\"x\":1}",
+   "prefix": "awtrix_t",
+   "topic": "awtrix_t/stats"
+  },
+  "awtrix_t/stats/buttonLeft": {
+   "command": "HANDLE_AWTRIX_BUTTON_PRESS",
+   "payload": "buttonLeft",
+   "prefix": "awtrix_t",
+   "topic": "awtrix_t/stats/buttonLeft"
+  },
+  "awtrix_t/stats/buttonSelect": {
+   "command": "HANDLE_AWTRIX_BUTTON_PRESS",
+   "payload": "buttonSelect",
+   "prefix": "awtrix_t",
+   "topic": "awtrix_t/stats/buttonSelect"
+  },
+  "awtrix_t/stats/currentApp": null,
+  "awtrix_t/stats/effects": {
+   "command": "HANDLE_AWTRIX_EFFECTS_LIST",
+   "payload": "{\"x\":1}",
+   "prefix": "awtrix_t",
+   "topic": "awtrix_t/stats/effects"
+  },
+  "awtrix_t/stats/loop": {
+   "command": "HANDLE_AWTRIX_LOOP_INFO",
+   "payload": "{\"x\":1}",
+   "prefix": "awtrix_t",
+   "topic": "awtrix_t/stats/loop"
+  },
+  "awtrix_t/stats/transitions": {
+   "command": "HANDLE_AWTRIX_TRANSITIONS_LIST",
+   "payload": "{\"x\":1}",
+   "prefix": "awtrix_t",
+   "topic": "awtrix_t/stats/transitions"
+  }
+ }
+}

@@ -1,0 +1,8 @@
+{
+  "topic": "awtrix_t/stats",
+  "payload": {"bat": 65, "bat_raw": 600, "type": 0, "lux": 18, "ldr_raw": 400, "ram": 137396,
+              "bri": 120, "temp": 21, "hum": 42, "uptime": 7904, "wifi_signal": -44,
+              "messages": 1420, "version": "0.98", "indicator1": false, "indicator2": false,
+              "indicator3": false, "app": "smappee", "uid": "awtrix_000000", "matrix": true,
+              "ip_address": "192.0.2.10"}
+}

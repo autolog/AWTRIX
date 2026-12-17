@@ -1,0 +1,83 @@
+{
+  "topic": "awtrix_a/state/device",
+  "payload": {
+    "version": "1.3.0",
+    "uid": "000000000000",
+    "boardType": "awtrixng",
+    "soc": "esp32",
+    "updateImage": "firmware-awtrix-ng.bin",
+    "ipAddress": "192.0.2.10",
+    "macAddress": "00:00:00:00:00:00",
+    "hostname": "awtrixng-000000",
+    "wifiRssi": -48,
+    "uptimeSeconds": 290,
+    "freeHeapBytes": 129984,
+    "minFreeHeapBytes": 118896,
+    "largestFreeBlockBytes": 110592,
+    "scriptingRunning": true,
+    "scriptHeapPool": "internal",
+    "scriptHeapBudgetBytes": 98304,
+    "resetReason": "software",
+    "fps": 42,
+    "brightness": 120,
+    "lightLevel": 31,
+    "ldrRaw": 1270,
+    "batteryPercent": 21,
+    "batteryVoltage": 3.73,
+    "batteryPinMillivolts": 2086,
+    "lowBattery": false,
+    "temperature": 24.6,
+    "humidity": 39.7,
+    "matrixPower": true,
+    "currentApp": "Time",
+    "indicators": [
+      {
+        "on": false,
+        "color": "#000000",
+        "blinkMs": 0,
+        "fadeMs": 0
+      },
+      {
+        "on": false,
+        "color": "#000000",
+        "blinkMs": 0,
+        "fadeMs": 0
+      },
+      {
+        "on": false,
+        "color": "#000000",
+        "blinkMs": 0,
+        "fadeMs": 0
+      }
+    ],
+    "messageCount": 0,
+    "wifi": {
+      "enabled": true,
+      "state": "connected",
+      "host": "<redacted>",
+      "endpoint": "192.0.2.1",
+      "attempts": 0,
+      "retryInMs": 0,
+      "connects": 1,
+      "error": null,
+      "lastError": null
+    },
+    "mqtt": {
+      "enabled": true,
+      "state": "connected",
+      "host": "<redacted>",
+      "endpoint": "192.0.2.1:1883",
+      "attempts": 0,
+      "retryInMs": 0,
+      "connects": 1,
+      "error": null,
+      "lastError": null
+    },
+    "mirror": {
+      "sharing": false,
+      "viewers": 0,
+      "source": "",
+      "state": "off"
+    }
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "url": "http://192.0.2.10/api/v1/apps",
+  "body": [
+    {
+      "name": "Time",
+      "enabled": true,
+      "inLoop": true,
+      "slot": null,
+      "present": true,
+      "origin": "builtin",
+      "config": true
+    },
+    {
+      "name": "Date",
+      "enabled": true,
+      "inLoop": true,
+      "slot": null,
+      "present": true,
+      "origin": "builtin",
+      "config": true
+    },
+    {
+      "name": "Temperature",
+      "enabled": true,
+      "inLoop": true,
+      "slot": null,
+      "present": true,
+      "origin": "builtin",
+      "config": true
+    },
+    {
+      "name": "Humidity",
+      "enabled": true,
+      "inLoop": true,
+      "slot": null,
+      "present": true,
+      "origin": "builtin",
+      "config": true
+    },
+    {
+      "name": "Battery",
+      "enabled": true,
+      "inLoop": true,
+      "slot": null,
+      "present": true,
+      "origin": "builtin",
+      "config": true
+    }
+  ]
+}

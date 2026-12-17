@@ -31,6 +31,22 @@
 
     <Field id="space-topic-2" type="label" alwaysUseInDialogHeightCalc="true"><Label/></Field>
 
+    <Field id="separator-address" type="separator" alwaysUseInDialogHeightCalc="true"/>
+    <Field id="header-address" type="label" alwaysUseInDialogHeightCalc="true" fontColor="green">
+        <Label>DEVICE ADDRESS</Label>
+    </Field>
+
+    <Field id="space-address-1" type="label" alwaysUseInDialogHeightCalc="true"><Label/></Field>
+
+    <Field id="address" type="textfield" defaultValue="" alwaysUseInDialogHeightCalc="true" readonly="true">
+        <Label>IP Address:</Label>
+    </Field>
+    <Field id="help-address" type="label" alignWithControl="true" fontSize="small" fontColor="darkgray" alwaysUseInDialogHeightCalc="true">
+        <Label>Auto-populated from the AWTRIX device stats.</Label>
+    </Field>
+
+    <Field id="space-address-2" type="label" alwaysUseInDialogHeightCalc="true"><Label/></Field>
+
     <Field id="separator-settings" type="separator" alwaysUseInDialogHeightCalc="true"/>
     <Field id="header-settings" type="label" alwaysUseInDialogHeightCalc="true" fontColor="green">
         <Label>SETTINGS</Label>
